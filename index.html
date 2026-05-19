@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html data-theme="light">
+<head>
+    <title>
+        Al's Search Engine
+    </title>
+    <style>
+        :root {
+            --bg: #fff;
+            --text: #202124;
+            --subtext: #5f6368;
+            --border: #dfe1e5;
+            --shadow: rgba(0,0,0,0.1);
+            --shadow-hover: rgba(0,0,0,0.2);
+            --btn-bg: #f8f9fa;
+            --btn-border: #f8f9fa;
+            --btn-text: #3c4043;
+            --btn-hover: #e8eaed;
+            --yes-bg: #1a73e8;
+            --yes-hover: #1557b0;
+            --no-bg: #ea4335;
+            --no-hover: #b31412;
+            --bar-bg: #fff;
+        }
+
+        [data-theme="dark"] {
+            --bg: #202124;
+            --text: #e8eaed;
+            --subtext: #9aa0a6;
+            --border: #3c4043;
+            --shadow: rgba(0,0,0,0.4);
+            --shadow-hover: rgba(0,0,0,0.6);
+            --btn-bg: #303134;
+            --btn-border: #303134;
+            --btn-text: #e8eaed;
+            --btn-hover: #3c4043;
+            --bar-bg: #303134;
+        }
+
+        * { box-sizing: border-box; transition: background 0.3s, color 0.2s, border-color 0.2s; }
+
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding-top: 80px;
+            margin: 0;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        /* Dark mode toggle */
+        .theme-toggle {
+            position: fixed;
+            top: 16px;
+            right: 20px;
+            background: var(--btn-bg);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 6px 14px;
+            cursor: pointer;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: var(--text);
+            box-shadow: 0 1px 4px var(--shadow);
+            user-select: none;
+        }
+        .theme-toggle:hover { background: var(--btn-hover); transform: scale(1.05); }
+        .theme-toggle:active { transform: scale(0.97); }
+
+        /* Search form */
+        form {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+        }
+
+        .LOGO {
+            width: 200px;
+            margin-bottom: 28px;
+            animation: logoFall 0.6s cubic-bezier(0.34,1.56,0.64,1) both;
+        }
+
+        @keyframes logoFall {
+            from { opacity: 0; transform: translateY(-30px) scale(0.85); }
+            to   { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        [data-theme="dark"] .LOGO { filter: brightness(0) invert(1); }
+
+        .search-wrapper {
+            position: relative;
+            width: 480px;
+            margin-bottom: 20px;
+            animation: fadeUp 0.5s 0.15s ease both;
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(16px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--subtext);
+            font-size: 18px;
+            pointer-events: none;
+        }
+
+        .SEARCH-BAR {
+            width: 100%;
+            padding: 14px 20px 14px 46px;
+            border-radius: 25px;
+            border: 1px solid var(--border);
+            background: var(--bar-bg);
+            color: var(--text);
+            box-shadow: 0 1px 6px var(--shadow);
+            outline: none;
+            font-size: 16px;
+            transition: box-shadow 0.25s, border-color 0.25s, width 0.3s;
+        }
+
+        .SEARCH-BAR:focus {
+            box-shadow: 0 4px 16px var(--shadow-hover);
+            border-color: transparent;
+        }
+
+        .SEARCH-BAR::placeholder { color: var(--subtext); }
+
+        .search-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 4px;
+            animation: fadeUp 0.5s 0.25s ease both;
+        }
+
+        .search-btn {
+            padding: 10px 20px;
+            border-radius: 6px;
+            border: 1px solid var(--btn-border);
+            background: var(--btn-bg);
+            color: var(--btn-text);
+            font-size: 14px;
+            cursor: pointer;
+            transition: box-shadow 0.2s, background 0.2s, border-color 0.2s, transform 0.1s;
+        }
+
+        .search-btn:hover {
+            border-color: var(--border);
+            box-shadow: 0 1px 4px var(--shadow);
+        }
+        .search-btn:active { transform: scale(0.96); }
+
+        /* Divider */
+        .divider {
+            width: 480px;
+            border: none;
+            border-top: 1px solid var(--border);
+            margin: 36px 0 28px;
+            animation: fadeUp 0.5s 0.3s ease both;
+        }
+
+        /* Survey */
+        .SURVEY-CONTAINER {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 16px;
+            animation: fadeUp 0.5s 0.35s ease both;
+        }
+
+        .survey-label {
+            font-size: 17px;
+            color: var(--subtext);
+            margin: 0;
+            letter-spacing: 0.01em;
+        }
+
+        .survey-buttons {
+            display: flex;
+            gap: 12px;
+        }
+
+        .vote-btn {
+            padding: 11px 32px;
+            border: none;
+            border-radius: 25px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            color: #fff;
+            transition: transform 0.15s, box-shadow 0.2s, filter 0.2s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .vote-btn::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: white;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+        .vote-btn:active::after { opacity: 0.15; }
+
+        .vote-btn.yes { background: var(--yes-bg); box-shadow: 0 2px 8px rgba(26,115,232,0.35); }
+        .vote-btn.yes:hover { filter: brightness(1.12); transform: translateY(-2px); box-shadow: 0 5px 15px rgba(26,115,232,0.45); }
+        .vote-btn.no  { background: var(--no-bg);  box-shadow: 0 2px 8px rgba(234,67,53,0.35); }
+        .vote-btn.no:hover  { filter: brightness(1.12); transform: translateY(-2px); box-shadow: 0 5px 15px rgba(234,67,53,0.45); }
+        .vote-btn:active { transform: translateY(0) scale(0.96); }
+
+        /* Vote tally */
+        .tally {
+            display: flex;
+            gap: 20px;
+            font-size: 13px;
+            color: var(--subtext);
+            opacity: 0;
+            transition: opacity 0.4s;
+        }
+        .tally.visible { opacity: 1; }
+        .tally span { font-weight: 700; }
+
+        /* Meme display */
+        .MEME-CONTAINER {
+            margin-top: 28px;
+            min-height: 260px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .meme-inner {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            opacity: 0;
+            transform: scale(0.85) translateY(12px);
+            transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.34,1.4,0.64,1);
+        }
+
+        .meme-inner.visible {
+            opacity: 1;
+            transform: scale(1) translateY(0);
+        }
+
+        .meme-caption {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--text);
+            margin: 0;
+        }
+
+        .meme-inner img {
+            border-radius: 12px;
+            box-shadow: 0 6px 24px var(--shadow-hover);
+        }
+
+        /* Timer bar */
+        .timer-bar {
+            width: 200px;
+            height: 3px;
+            background: var(--border);
+            border-radius: 3px;
+            overflow: hidden;
+            margin-top: 6px;
+        }
+
+        .timer-fill {
+            height: 100%;
+            width: 100%;
+            border-radius: 3px;
+            animation: none;
+        }
+
+        .timer-fill.running {
+            animation: drain 3s linear forwards;
+        }
+
+        @keyframes drain {
+            from { width: 100%; }
+            to   { width: 0%; }
+        }
+
+        .yes .timer-fill { background: var(--yes-bg); }
+        .no  .timer-fill { background: var(--no-bg); }
+
+        /* Keyboard hint */
+        .hint {
+            font-size: 12px;
+            color: var(--subtext);
+            margin-top: 6px;
+        }
+        .hint kbd {
+            background: var(--btn-bg);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            padding: 1px 5px;
+            font-size: 11px;
+            font-family: monospace;
+        }
+    </style>
+</head>
+
+<body>
+
+    <button class="theme-toggle" onclick="toggleTheme()" title="Toggle dark mode">
+        <span id="themeIcon">🌙</span> <span id="themeLabel">Dark</span>
+    </button>
+
+    <!-- Search Form -->
+    <form action="https://www.google.com/search" method="GET" target="_blank">
+        <img class="LOGO" src="https://www.google.com/images/branding/googlelogo/1x/googlelogo_color_272x92dp.png" alt="Google">
+
+        <div class="search-wrapper">
+            <span class="search-icon">🔍</span>
+            <input class="SEARCH-BAR" type="text" name="q" placeholder="Search Google..." autocomplete="off">
+        </div>
+
+        <div class="search-buttons">
+            <button class="search-btn" type="submit">Google Search</button>
+            <button class="search-btn" type="button" onclick="luckySearch()">I'm Feeling Lucky</button>
+        </div>
+    </form>
+
+    <hr class="divider">
+
+    <!-- Survey -->
+    <div class="SURVEY-CONTAINER">
+        <p class="survey-label">Would you like to take a quick survey?</p>
+        <div class="survey-buttons">
+            <button class="vote-btn yes" onclick="showMeme('happy')">👍 Yes</button>
+            <button class="vote-btn no"  onclick="showMeme('sad')">👎 No</button>
+        </div>
+        <div class="tally" id="tally">
+            <span id="yesCount">0</span> Yes &nbsp;·&nbsp; <span id="noCount">0</span> No
+        </div>
+    </div>
+
+    <!-- Meme Display -->
+    <div class="MEME-CONTAINER" id="memeDisplay">
+        <div class="meme-inner" id="memeInner"></div>
+    </div>
+
+    <script>
+        /* ---------- Theme ---------- */
+        function toggleTheme() {
+            const html = document.documentElement;
+            const isDark = html.dataset.theme === 'dark';
+            html.dataset.theme = isDark ? 'light' : 'dark';
+            document.getElementById('themeIcon').textContent  = isDark ? '🌙' : '☀️';
+            document.getElementById('themeLabel').textContent = isDark ? 'Dark' : 'Light';
+        }
+
+        /* ---------- Lucky search ---------- */
+        function luckySearch() {
+            const q = document.querySelector('.SEARCH-BAR').value.trim();
+            if (!q) return;
+            window.open('https://www.google.com/search?q=' + encodeURIComponent(q) + '&btnI=1', '_blank');
+        }
+
+        /* ---------- Vote tally ---------- */
+        let votes = { yes: 0, no: 0 };
+
+        function updateTally(type) {
+            votes[type]++;
+            document.getElementById('yesCount').textContent = votes.yes;
+            document.getElementById('noCount').textContent  = votes.no;
+            document.getElementById('tally').classList.add('visible');
+        }
+
+        /* ---------- Meme display ---------- */
+        let hideTimer = null;
+
+        function showMeme(type) {
+            updateTally(type === 'happy' ? 'yes' : 'no');
+
+            const inner = document.getElementById('memeInner');
+            clearTimeout(hideTimer);
+
+            const isHappy = type === 'happy';
+            const caption = isHappy ? '🎉 Yay! Thank you!' : '😢 Aw, maybe next time...';
+            const src     = isHappy
+                ? 'https://media2.giphy.com/media/v1.Y2lkPTc5MGI3NjExcDNoNzZyN2FjOHdrdnc5NzkzczkzYWh0dHZ3YTU3aGk4Mm4xdnFsMCZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/v01vVloDJbXrZRvEI8/giphy.gif'
+                : 'https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExZGV6djA0bnN1Ymp3Z2VsaXY4cnN0ZzlzNGFnczNxenN5bmhlNHBxaCZlcD12MV9naWZzX3NlYXJjaCZjdD1n/5c2aGDKZgCx7gV3QpZ/giphy.gif';
+
+            inner.classList.remove('visible');
+
+            setTimeout(() => {
+                inner.className = 'meme-inner ' + (isHappy ? 'yes' : 'no');
+                inner.innerHTML = `
+                    <p class="meme-caption">${caption}</p>
+                    <img src="${src}" width="200" alt="reaction meme" loading="lazy">
+                    <div class="timer-bar"><div class="timer-fill" id="timerFill"></div></div>
+                `;
+
+                requestAnimationFrame(() => {
+                    inner.classList.add('visible');
+                    requestAnimationFrame(() => {
+                        document.getElementById('timerFill').classList.add('running');
+                    });
+                });
+
+                hideTimer = setTimeout(() => {
+                    inner.classList.remove('visible');
+                    setTimeout(() => { inner.innerHTML = ''; }, 400);
+                }, 3000);
+            }, inner.innerHTML ? 250 : 0);
+        }
+    </script>
+</body>
+</html>
